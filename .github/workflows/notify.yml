@@ -1,0 +1,30 @@
+name: CI/CD with Notifications
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Build
+        id: build
+        run: docker build -t myapp .
+      
+      - name: Test
+        id: test
+        run: docker run --rm myapp npm test
+      
+      - name: Notify on failure
+        if: failure()
+        run: |
+          curl -X POST ${{ secrets.SLACK_WEBHOOK }} \
+            -H 'Content-Type: application/json' \
+            -d '{"text": "Build failed: ${{ github.repository }} on ${{ github.ref }}"}'
+      
+      - name: Track metrics
+        if: always()
+        run: |
+          echo "Build duration: ${{ steps.build.outputs.time }}"
+          echo "Test result: ${{ steps.test.outcome }}"

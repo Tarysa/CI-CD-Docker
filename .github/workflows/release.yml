@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Extract version
+        id: version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+      
+      - name: Build and push versioned image
+        run: |
+          docker build --target production \
+            -t myregistry.com/myapp:${{ steps.version.outputs.VERSION }} \
+            -t myregistry.com/myapp:latest \
+            .
+          docker push myregistry.com/myapp:${{ steps.version.outputs.VERSION }}
+          docker push myregistry.com/myapp:latest
+      
+      - name: Create GitHub Release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.ref }}
+          release_name: Release ${{ steps.version.outputs.VERSION }}

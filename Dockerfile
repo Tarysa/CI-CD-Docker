@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1
+FROM node:18-alpine AS base
+WORKDIR /app
+COPY package*.json ./
+
+# Development dependencies for testing
+FROM base AS test
+RUN npm install
+COPY . .
+CMD ["npm", "test"]
+
+# Production image
+FROM base AS production
+RUN npm ci --only=production
+COPY app.js .
+USER node
+EXPOSE 3000
+CMD ["node", "app.js"]
