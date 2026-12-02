@@ -15,8 +15,9 @@ jobs:
       - name: Test
         id: test
         run: |
-          docker build --target test -t myapp-test
-          docker run --rm myapp npm test
+          docker build --target test -t myapp-test .
+          docker run --rm -e APP_URL=http://127.0.0.1:3000 myapp-test \
+            sh -c "node app.js & sleep 1 && npm test"
       
       - name: Notify on failure
         if: failure()
