@@ -12,7 +12,7 @@ CMD ["npm", "test"]
 
 # Production image
 FROM base AS production
-RUN npm ci --only=production
+RUN npm uninstall -g npm && rm -rf /usr/local/lib/node_modules/npm /root/.npm /tmp/*
 COPY app.js .
 USER node
 EXPOSE 3000
