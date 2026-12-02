@@ -14,7 +14,9 @@ jobs:
       
       - name: Test
         id: test
-        run: docker run --rm myapp npm test
+        run: |
+          docker build --target test -t myapp-test
+          docker run --rm myapp npm test
       
       - name: Notify on failure
         if: failure()
