@@ -20,7 +20,9 @@ jobs:
         run: docker build --target test -t $IMAGE_NAME:test .
       
       - name: Run tests
-        run: docker run --rm $IMAGE_NAME:test
+        run: |
+          docker run --rm -e APP_URL=http://127.0.0.1:3000 $IMAGE_NAME:test \
+            sh -c "node app.js & sleep 1 && npm test"
 
   security:
     runs-on: ubuntu-latest
