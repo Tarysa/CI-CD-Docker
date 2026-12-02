@@ -1,6 +1,7 @@
 variables:
-  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
-  LATEST_TAG: $CI_REGISTRY_IMAGE:latest
+  LOWER_REGISTRY=$(printf '%s' "$CI_REGISTRY_IMAGE" | tr '[:upper:]' '[:lower:]')
+  IMAGE_TAG="${LOWER_REGISTRY}:$CI_COMMIT_SHORT_SHA"
+  LATEST_TAG="${LOWER_REGISTRY}:latest"
 
 stages:
   - test
