@@ -17,7 +17,7 @@ services:
       POSTGRES_PASSWORD: test
       POSTGRES_DB: testdb
     healthcheck:
-      test: ["CMD", "pg_isready"]
+      test: ["CMD", "pg_isready", "-U", "postgres"]
       interval: 5s
   
   integration-tests:
