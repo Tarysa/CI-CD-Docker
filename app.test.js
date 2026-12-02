@@ -1,6 +1,10 @@
 const http = require('http');
+
+const targetUrl = process.env.APP_URL || 'http://localhost:3000';
+const healthUrl = new URL('/health', targetUrl).toString();
+
 const test = () => {
-  http.get('http://localhost:3000/health', (res) => {
+  http.get(healthUrl, (res) => {
     if (res.statusCode === 200) {
       console.log('✓ Health check passed');
       process.exit(0);
